@@ -2,13 +2,17 @@
 
 Plataforma web que conecta **organizadores** que buscan salón, **locales** que necesitan personal y **camareros** que buscan turnos en Quito, con **agente de WhatsApp**.
 
-**Estado:** prototipo visual terminado · sistema en diseño, todavía sin construir · **Actualizado:** 2026-12-24
+**Estado:** prototipo visual terminado · la construcción todavía no empieza; esta guía se completa primero · **Actualizado:** 2026-12-24
 
 ![Portada de TurnoFlash](docs/portada.jpg)
 
 **Stack:** Next.js (App Router) · TypeScript · Tailwind · shadcn/ui · Supabase (PostgreSQL, RLS, Auth, Storage, Realtime, Edge Functions) · Vercel
 
-## Documentación
+## Contenido
+
+[Qué resuelve](#qué-resuelve) · [Pilares](#pilares) · [Diseño](#diseño) · [Arquitectura](#arquitectura) · [Tecnologías](#tecnologías) · [Módulos](#módulos) · [Roles](#roles) · [Modelo de datos](#modelo-de-datos) · [Seguridad](#seguridad-y-datos-personales) · [Costos](#ambientes-y-costos) · [Plan](#plan-de-construcción)
+
+**En archivos aparte**
 
 - [Base de datos](docs/BASE-DE-DATOS.md): tablas, reglas, permisos y funciones
 - [Decisiones](docs/DECISIONES.md): qué se propone, por qué y qué falta preguntar
@@ -27,6 +31,187 @@ Cuando falta personal a última hora, el local escribe uno por uno en grupos de 
 3. **La alerta llega a quien le sirve.** Zona, fecha y disponibilidad antes de avisar.
 4. **Aislamiento por cuenta.** Los datos se separan **por cuenta**: cada local y cada camarero solo accede a lo suyo.
 5. **Nada se borra.** Los registros se desactivan o se anulan con motivo. La excepción es el derecho de eliminación de datos personales, que se anonimizan.
+
+## Diseño
+
+> El prototipo es la referencia visual. Esta sección describe cómo es hoy y se actualiza cuando algo cambie. Si no coinciden, manda lo que diga el [registro de cambios](#registro-de-cambios-de-diseño); si el cambio no está anotado, manda el prototipo.
+
+![Animación de la portada de TurnoFlash](docs/pantallas/animacion.gif)
+
+El GIF va a 5 cuadros por segundo para que pese poco; en el prototipo el movimiento es fluido.
+
+**Estilo:** Corporativo limpio, pensado primero para celular. Una herramienta que se usa de pie y con prisa: texto grande, botones altos y un solo color de alerta.
+
+**Frase de portada:** Tu evento, sin **esperar.**
+
+### Color
+
+![Paleta de TurnoFlash](docs/pantallas/paleta.svg)
+
+| Nombre | Valor | Dónde se usa |
+|---|---|---|
+| `fondo` | `#F6F5F1` | Fondo general |
+| `tarjeta` | `#FFFFFF` | Tarjetas y campos |
+| `tinta` | `#14181B` | Texto, pestaña y ficha activa |
+| `tinta-suave` | `#4D5A61` | Texto secundario |
+| `línea` | `#E4E2DB` | Separadores |
+| `borde-control` | `#79858B` | Bordes de campos y botones |
+| `alerta` | `#C2410C` | Botón principal, pin elegido y turno urgente |
+| `alerta-oscura` | `#9A3412` | Botón principal bajo el cursor |
+| `alerta-fondo` | `#FFF1E8` | Fondo de avisos |
+| `éxito` | `#166534` | Verificado, aceptado |
+| `éxito-fondo` | `#E8F4EC` | Fondo de confirmaciones |
+
+Contraste calculado con la fórmula de WCAG 2.2:
+
+| Uso | Colores | Contraste | Resultado |
+|---|---|---|---|
+| Texto | `#14181B` sobre `#F6F5F1` | 16,3:1 | Cumple para texto |
+| Texto secundario | `#4D5A61` sobre `#F6F5F1` | 6,5:1 | Cumple para texto |
+| Botón principal | `#FFFFFF` sobre `#C2410C` | 5,1:1 | Cumple para texto |
+| Acento | `#C2410C` sobre `#F6F5F1` | 4,7:1 | Cumple para texto |
+| Verde sobre su fondo | `#166534` sobre `#E8F4EC` | 6,3:1 | Cumple para texto |
+| Borde de control | `#79858B` sobre `#F6F5F1` | 3,4:1 | Cumple para controles |
+
+### Tipografía
+
+| Uso | Familia | Peso | Medida |
+|---|---|---|---|
+| Título de portada | Inter | 300, con la palabra clave en 700 | `clamp(2.6rem, 7.4vw, 6.3rem)`, interlineado 1.02, espaciado −0.035em |
+| Interfaz | Inter | 400 a 700 | 16 px, interlineado 1.5; títulos de tarjeta `1.0625rem` |
+| Entrada | Playfair Display y Great Vibes | 400 | Línea de apoyo y frase manuscrita `clamp(3.6rem, 12vw, 7rem)` |
+
+En el sistema se cargan con `next/font`, sin pedirlas a Google desde el navegador.
+
+### Formas y espacios
+
+| Elemento | Valor |
+|---|---|
+| Radio general | 8 px |
+| Fichas | Píldora, `999px` |
+| Alto mínimo de botones | 50 px; campos de 46 px |
+| Ancho máximo | 1080 px |
+| Barra superior | Fija, con pestañas Salones, Local y Camarero |
+| Bordes | Línea de 1 px en tarjetas, sin sombras |
+| Cortes de pantalla | 760, 860 y 980 px; 520 px para WhatsApp |
+
+### Portada
+
+Quinta iluminada al atardecer. Título a la izquierda y tarjeta de cristal **¿Qué necesitas hoy?** con tres entradas: busco un salón, tengo un local y soy camarero.
+
+Tarjeta de cristal: degradado blanco de 20 % a 5 % sobre `rgba(14, 10, 7, 0.38)`, desenfoque de 22 px con saturación 1.6, borde blanco al 30 % y sombra `0 26px 60px`. Solo se usa sobre fotos.
+
+### Pantallas
+
+| | |
+|---|---|
+| ![Salones de TurnoFlash](docs/pantallas/02-salones.jpg)<br/>**Salones.** Filtros por sector, capacidad y tipo de evento | ![Local de TurnoFlash](docs/pantallas/03-local.jpg)<br/>**Local.** Mi propiedad y alertas de turno |
+| ![Camarero de TurnoFlash](docs/pantallas/04-camarero.jpg)<br/>**Camarero.** Perfil, disponibilidad y turnos cerca |  |
+
+### Componentes
+
+| Componente | Cómo es |
+|---|---|
+| **Pestañas** | Tres, con icono y texto; la activa va en tinta oscura |
+| **Mapa por sectores** | Quito dibujado de forma esquemática, con pines que se eligen |
+| **Contador** | Menos, cifra y más, de 46 px de alto |
+| **Fichas** | Opciones de filtro, con relleno al elegir |
+| **Tarjeta de turno** | Local, sector, hora, pago por persona y un solo botón |
+| **Interruptor de disponibilidad** | Grande y con texto, para usarlo con el pulgar |
+| **Aviso legal** | Discreto, siempre junto a la publicación del turno |
+
+### Movimiento
+
+| Qué se mueve | Cuándo | Cómo | Técnica |
+|---|---|---|---|
+| **Entrada** | Al abrir | 4,1 s: la quinta al atardecer y la frase «Un lugar para decir que sí.» escrita a mano; se puede saltar | CSS · `js/app.js` |
+| **Título y tarjeta** | Al terminar la entrada | Las líneas suben en 1,05 s; la tarjeta aparece en 1 s | CSS |
+| **Foto de portada** | Al cargar | Acercamiento lento durante 22 s, una sola vez | CSS |
+| **Punto de turno activo** | Siempre | Late cada 1,6 s | CSS |
+| **Avisos** | Al completar una acción | Mensaje breve de 3,2 s | JS |
+
+- **Curva:** `cubic-bezier(.22, 1, .36, 1)`: arranca rápido y frena suave.
+- **Movimiento reducido:** la entrada se muestra fija durante 1,6 s y no hay más movimiento.
+- **Rendimiento:** la animación de la portada se detiene cuando sale de la pantalla.
+
+### Agente de WhatsApp
+
+| | |
+|---|---|
+| ![TurnoFlash en celular](docs/pantallas/celular-portada.jpg) | ![Agente de WhatsApp de TurnoFlash en celular](docs/pantallas/celular-whatsapp.jpg) |
+
+- **Posición:** abajo a la derecha. No oscurece ni tapa la página; el mismo botón abre y cierra.
+- **Botón:** círculo de 54 px, verde `#25D366`.
+- **Ventana:** 304 × 448 px como máximo, radio de 18 px; en celular, 276 px de ancho.
+- **Verde de WhatsApp** `#008069` en la cabecera y en los mensajes de la persona, con texto blanco.
+- **Colores de la marca** en el resto: fondo `#FFFFFF`, texto `#14181B`, mensajes del agente `#F3F1EB` y avisos urgentes `#14181B`.
+- **Contenido:** menú con opciones y chat con respuestas por palabras clave.
+
+### Celular y accesibilidad
+
+- Se usa completo en celular: las columnas se apilan y los botones conservan su tamaño.
+- Todo se maneja con teclado, con foco visible.
+- Ningún estado depende solo del color: lleva texto o glifo.
+- Las animaciones decorativas no se anuncian a los lectores de pantalla.
+
+### Cómo pasa el diseño al sistema
+
+Estos son los valores del prototipo con los nombres que usa shadcn/ui. Van en `src/app/globals.css`:
+
+```css
+:root {
+  --background: #F6F5F1;
+  --foreground: #14181B;
+  --card: #FFFFFF;
+  --card-foreground: #14181B;
+  --popover: #FFFFFF;
+  --popover-foreground: #14181B;
+  --primary: #C2410C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F6F5F1;
+  --secondary-foreground: #14181B;
+  --muted: #E4E2DB;
+  --muted-foreground: #4D5A61;
+  --accent: #F6F5F1;
+  --accent-foreground: #14181B;
+  --border: #E4E2DB;
+  --input: #79858B;
+  --ring: #C2410C;
+  --radius: 8px;
+
+  /* propios de la marca */
+  --marca-alerta-oscura: #9A3412;
+  --marca-alerta-fondo: #FFF1E8;
+  --marca-éxito: #166534;
+  --marca-éxito-fondo: #E8F4EC;
+}
+```
+
+- Cada componente usa estas variables; ningún color se escribe suelto. Así, cambiar un tono es cambiar una línea.
+- Las animaciones en Canvas o WebGL se reutilizan como componentes de cliente que cargan después del texto. No hace falta otra librería.
+- El panel no lleva animaciones de portada: ahí importa trabajar rápido.
+
+### Qué se mantiene y qué puede cambiar
+
+**Se mantiene**
+- **La portada y su entrada no se modifican:** quedaron aprobadas tal como están.
+- Un solo color de alerta; el verde solo confirma.
+- Botones altos y una acción principal por tarjeta.
+- El aviso legal visible, sin que estorbe.
+
+**Puede cambiar**
+- Textos, precios y datos de ejemplo: hoy son ficticios.
+- Nombre, logotipo y color de acento, cuando exista una marca real.
+- Orden de los filtros y de los campos al publicar un turno.
+- El mapa esquemático: puede pasar a un mapa real.
+
+### Registro de cambios de diseño
+
+Cada cambio se anota aquí, con su captura actualizada en `docs/pantallas/`.
+
+| Fecha | Cambio | Motivo |
+|---|---|---|
+| 2026-12-24 | Se documenta el diseño del prototipo | Punto de partida |
 
 ## Arquitectura
 
@@ -126,7 +311,7 @@ sequenceDiagram
 | Necesidad | Herramienta | Por qué |
 |---|---|---|
 | Sitio y panel | Next.js + TypeScript | Un solo lenguaje, buen SEO y vista previa al compartir por WhatsApp |
-| Estilos | Tailwind CSS + shadcn/ui | Los colores del prototipo pasan a variables del tema |
+| Estilos | Tailwind CSS + shadcn/ui | Los valores del [diseño](#cómo-pasa-el-diseño-al-sistema) pasan a variables del tema |
 | Datos en el panel | supabase-js + TanStack Query | Caché, reintentos y estados de carga |
 | Formularios | React Hook Form + Zod | La misma validación en el navegador y en el servidor |
 | Base de datos | PostgreSQL en Supabase | Permisos por fila y restricciones que impiden cruces |
@@ -268,7 +453,7 @@ Hoy la raíz contiene el prototipo. En la S0 se mueve a `docs/prototipo/` y qued
 | S6 · WhatsApp | Agente para dudas y verificación | El agente no revela datos de camareros |
 | S7 · Cierre | Pruebas completas, OWASP ZAP, accesibilidad, respaldo y manuales | Restaurar un respaldo funciona |
 
-Las fechas se definen cuando un cliente confirme. Hasta entonces solo se usan datos ficticios.
+**Este plan no ha empezado.** Se activa cuando Anthony lo decida o un cliente confirme; antes se revisa el diseño y las preguntas de [Decisiones](docs/DECISIONES.md). Hasta entonces solo se usan datos ficticios.
 
 **Fuera de la versión 1:** facturación electrónica, pagos en línea y aplicación móvil nativa.
 
