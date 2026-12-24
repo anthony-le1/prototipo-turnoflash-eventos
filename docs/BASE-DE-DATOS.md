@@ -17,10 +17,10 @@ Diseño propuesto para PostgreSQL en Supabase. Todavía no hay migraciones. Vuel
 |---|---|
 | **cuentas** | Ver la tabla propia más abajo: reemplaza a `perfiles` |
 | **consentimientos** | titular, finalidad, version_politica, aceptado_en, retirado_en |
-| **auditoria** | cuenta_id, accion, tabla, registro_id, detalle jsonb, creado_en — **solo insert, desde funciones** |
+| **auditoria** | cuenta_id, accion, tabla, registro_id, detalle jsonb, creado_en — **solo insert, desde funciones**; definición en Seguridad §4 |
 | **limites_peticiones** | clave, contador, ventana_inicio |
 | **avisos** | tipo, canal, destinatario, datos, clave_unica, estado, intentos, enviado_en |
-| **conversaciones / mensajes** | Historial del agente y estado `bot` o `humano` |
+| **conversaciones / mensajes** | Historial del agente y estado `bot` o `humano`; `wa_message_id` único |
 
 ## Tablas propias
 
