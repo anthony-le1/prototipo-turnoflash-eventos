@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@theme inline {
+  --font-sans: var(--fuente-texto), system-ui, "Segoe UI", sans-serif;
+  --font-titulos: var(--fuente-titulos), Georgia, serif;
+  --font-portada: var(--fuente-portada), var(--fuente-titulos), serif;
+  --font-mono: ui-monospace, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-marca-alerta-oscura: var(--marca-alerta-oscura);
+  --color-marca-alerta-fondo: var(--marca-alerta-fondo);
+  --color-marca-éxito: var(--marca-éxito);
+  --color-marca-éxito-fondo: var(--marca-éxito-fondo);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+}
+
+/* Valores del prototipo (README, «Cómo pasa el diseño al sistema»). Ningún color se escribe suelto. */
+:root {
+  --background: #f6f5f1;
+  --foreground: #14181b;
+  --card: #ffffff;
+  --card-foreground: #14181b;
+  --popover: #ffffff;
+  --popover-foreground: #14181b;
+  --primary: #c2410c;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f5f1;
+  --secondary-foreground: #14181b;
+  --muted: #e4e2db;
+  --muted-foreground: #4d5a61;
+  --accent: #f6f5f1;
+  --accent-foreground: #14181b;
+  --border: #e4e2db;
+  --input: #79858b;
+  --ring: #c2410c;
+  --radius: 8px;
+  --marca-alerta-oscura: #9a3412;
+  --marca-alerta-fondo: #fff1e8;
+  --marca-éxito: #166534;
+  --marca-éxito-fondo: #e8f4ec;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
